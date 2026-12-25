@@ -37,14 +37,6 @@ lemma f_t_odd (i : ℕ) : f (t (2 * i + 1)) = f i * g (i + 1) := by
   unfold f g
   ring
 
-lemma t_mono {a b : ℕ} (h : a ≤ b) : t a ≤ t b := by
-  unfold t
-  exact Nat.div_le_div_right (Nat.mul_le_mul h (by omega))
-
-lemma f_mono {a b : ℕ} (h : a ≤ b) : f a ≤ f b := by
-  unfold f
-  nlinarith
-
 lemma prime_of_primeFactorsList_length_eq_one {n : ℕ} (hn : n ≠ 0)
     (hlen : n.primeFactorsList.length = 1) : Nat.Prime n := by
   match h : n.primeFactorsList with
@@ -115,8 +107,8 @@ lemma primes_of_isP2_f_t {k : ℕ} (hk : 2 ≤ k) (hP2 : IsP2 (f (t k))) :
     have hge : g (i + 1) = (2 * (i + 1)) ^ 2 + 1 := by unfold g; ring
     rwa [← hge]
 
-/-- Main theorem (index-set form): if `f (t k)` is a `P_2` almost prime for infinitely many
-    `k : ℕ`, then both `n^2 + (n + 1)^2` and `m^2 + 1` represent infinitely many primes. -/
+/-- Main theorem: if `f (t k)` is a `P_2` almost prime for infinitely many `k : ℕ`,
+    then both `n^2 + (n + 1)^2` and `m^2 + 1` represent infinitely many primes. -/
 theorem infinitely_many_primes_from_P2
     (hinf : { k : ℕ | IsP2 (f (t k)) }.Infinite) :
     { p : ℕ | Nat.Prime p ∧ ∃ n : ℕ, p = n ^ 2 + (n + 1) ^ 2 }.Infinite ∧
@@ -140,23 +132,6 @@ theorem infinitely_many_primes_from_P2
     refine ⟨m ^ 2 + 1, ⟨hqm, m, rfl⟩, ?_⟩
     nlinarith
 
-/-- Value-set form: if the set of `P_2` values of `f (t k)` is infinite, then both
-    `n^2 + (n + 1)^2` and `m^2 + 1` represent infinitely many primes. -/
-theorem infinitely_many_primes_from_P2_values
-    (hinf : { x : ℕ | IsP2 x ∧ ∃ k : ℕ, x = f (t k) }.Infinite) :
-    { p : ℕ | Nat.Prime p ∧ ∃ n : ℕ, p = n ^ 2 + (n + 1) ^ 2 }.Infinite ∧
-    { q : ℕ | Nat.Prime q ∧ ∃ m : ℕ, q = m ^ 2 + 1 }.Infinite := by
-  apply infinitely_many_primes_from_P2
-  rw [Set.infinite_iff_exists_gt] at hinf ⊢
-  intro K
-  obtain ⟨x, ⟨hxP2, k, rfl⟩, hxgt⟩ := hinf (f (t K))
-  refine ⟨k, hxP2, ?_⟩
-  by_contra hle
-  have h1 : k ≤ K := by omega
-  have h2 : f (t k) ≤ f (t K) := f_mono (t_mono h1)
-  omega
-
 end P2Primes
 
 #print axioms P2Primes.infinitely_many_primes_from_P2
-#print axioms P2Primes.infinitely_many_primes_from_P2_values
