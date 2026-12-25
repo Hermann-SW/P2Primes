@@ -157,3 +157,6 @@ theorem infinitely_many_primes_from_P2_values
   omega
 
 end P2Primes
+
+#print axioms P2Primes.infinitely_many_primes_from_P2
+#print axioms P2Primes.infinitely_many_primes_from_P2_values
