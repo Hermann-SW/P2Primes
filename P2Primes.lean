@@ -102,21 +102,16 @@ theorem infinitely_many_primes_from_P2
     { q : ℕ | Nat.Prime q ∧ ∃ m : ℕ, q = m ^ 2 + 1 }.Infinite := by
   rw [Set.infinite_iff_exists_gt] at hinf
   constructor
-  · rw [Set.infinite_iff_exists_gt]
+  all_goals
+    rw [Set.infinite_iff_exists_gt]
     intro B
     obtain ⟨k, hkP2, hkgt⟩ := hinf (2 * B + 2)
-    obtain ⟨n, _, hn_ge, _, hpn, _⟩ := primes_of_isP2_f_t (by omega) hkP2
-    have hBn : B < n := by omega
-    have hn1 : 1 ≤ n := by omega
-    refine ⟨n ^ 2 + (n + 1) ^ 2, ⟨hpn, n, rfl⟩, ?_⟩
-    nlinarith
-  · rw [Set.infinite_iff_exists_gt]
-    intro B
-    obtain ⟨k, hkP2, hkgt⟩ := hinf (2 * B + 2)
-    obtain ⟨_, m, _, hm_ge, _, hqm⟩ := primes_of_isP2_f_t (by omega) hkP2
-    have hBm : B < m := by omega
-    have hm1 : 1 ≤ m := by omega
-    refine ⟨m ^ 2 + 1, ⟨hqm, m, rfl⟩, ?_⟩
+    obtain ⟨n, m, hn_ge, hm_ge, hpn, hqm⟩ := primes_of_isP2_f_t (by omega) hkP2
+    have hB : B < k / 2 := by omega
+    have hk1 : 1 ≤ k / 2 := by omega
+    first
+      | refine ⟨n ^ 2 + (n + 1) ^ 2, ⟨hpn, n, rfl⟩, ?_⟩
+      | refine ⟨m ^ 2 + 1, ⟨hqm, m, rfl⟩, ?_⟩
     nlinarith
 
 end P2Primes
