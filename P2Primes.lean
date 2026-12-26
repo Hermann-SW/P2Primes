@@ -15,27 +15,19 @@ def t (i : ℕ) : ℕ := i * (i + 1) / 2
 def IsP2 (n : ℕ) : Prop :=
   n ≠ 0 ∧ n.primeFactorsList.length ≤ 2
 
-lemma t_even (i : ℕ) : t (2 * i) = i * (2 * i + 1) := by
+lemma t_two_mul_add (i r : ℕ) (hr : r = 0 ∨ r = 1) :
+    t (2 * i + r) = (2 * i + 1) * (i + r) := by
   unfold t
-  have h : 2 * i * (2 * i + 1) = 2 * (i * (2 * i + 1)) := by ring
+  have h : (2 * i + r) * (2 * i + r + 1) = 2 * ((2 * i + 1) * (i + r)) := by
+    rcases hr with rfl | rfl <;> ring
   rw [h]
   exact Nat.mul_div_cancel_left _ (by decide)
 
-lemma t_odd (i : ℕ) : t (2 * i + 1) = (2 * i + 1) * (i + 1) := by
-  unfold t
-  have h : (2 * i + 1) * (2 * i + 1 + 1) = 2 * ((2 * i + 1) * (i + 1)) := by ring
-  rw [h]
-  exact Nat.mul_div_cancel_left _ (by decide)
-
-lemma f_t_even (i : ℕ) : f (t (2 * i)) = f i * g i := by
-  rw [t_even]
+lemma f_t (i r : ℕ) (hr : r = 0 ∨ r = 1) :
+    f (t (2 * i + r)) = f i * g (i + r) := by
+  rw [t_two_mul_add i r hr]
   unfold f g
-  ring
-
-lemma f_t_odd (i : ℕ) : f (t (2 * i + 1)) = f i * g (i + 1) := by
-  rw [t_odd]
-  unfold f g
-  ring
+  rcases hr with rfl | rfl <;> ring
 
 lemma prime_of_primeFactorsList_length_eq_one {n : ℕ} (hn : n ≠ 0)
     (hlen : n.primeFactorsList.length = 1) : Nat.Prime n := by
@@ -89,23 +81,18 @@ lemma primes_of_isP2_f_t {k : ℕ} (hk : 2 ≤ k) (hP2 : IsP2 (f (t k))) :
       k / 2 ≤ n ∧ k / 2 ≤ m ∧
       Nat.Prime (n ^ 2 + (n + 1) ^ 2) ∧
       Nat.Prime (m ^ 2 + 1) := by
-  set i := k / 2 with hi_def
+  set i := k / 2
+  set r := k % 2
   have hi : 1 ≤ i := by omega
+  have hr : r = 0 ∨ r = 1 := by omega
+  have hk_eq : k = 2 * i + r := by omega
+  rw [hk_eq, f_t i r hr] at hP2
   have hfi : 1 < f i := by unfold f; nlinarith
-  have hmod : k = 2 * i ∨ k = 2 * i + 1 := by omega
-  rcases hmod with hk_eq | hk_eq
-  · rw [hk_eq, f_t_even] at hP2
-    have hgi : 1 < g i := by unfold g; nlinarith
-    obtain ⟨hp1, hp2⟩ := primes_of_isP2_mul hP2 hfi hgi
-    refine ⟨i, 2 * i, le_rfl, by omega, hp1, ?_⟩
-    have hge : g i = (2 * i) ^ 2 + 1 := by unfold g; ring
-    rwa [← hge]
-  · rw [hk_eq, f_t_odd] at hP2
-    have hgi : 1 < g (i + 1) := by unfold g; nlinarith
-    obtain ⟨hp1, hp2⟩ := primes_of_isP2_mul hP2 hfi hgi
-    refine ⟨i, 2 * (i + 1), le_rfl, by omega, hp1, ?_⟩
-    have hge : g (i + 1) = (2 * (i + 1)) ^ 2 + 1 := by unfold g; ring
-    rwa [← hge]
+  have hgi : 1 < g (i + r) := by unfold g; nlinarith
+  obtain ⟨hp1, hp2⟩ := primes_of_isP2_mul hP2 hfi hgi
+  refine ⟨i, 2 * (i + r), le_rfl, by omega, hp1, ?_⟩
+  have hge : g (i + r) = (2 * (i + r)) ^ 2 + 1 := by unfold g; ring
+  rwa [← hge]
 
 /-- Main theorem: if `f (t k)` is a `P_2` almost prime for infinitely many `k : ℕ`,
     then both `n^2 + (n + 1)^2` and `m^2 + 1` represent infinitely many primes. -/
