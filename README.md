@@ -10,4 +10,4 @@ If `f (t k)` is a `P_2` almost prime for infinitely many `k : ℕ`, then both `n
 Online verification:  
 https://live.lean-lang.org/#url=https://raw.githubusercontent.com/Hermann-SW/P2Primes/main/P2Primes.lean
 
-<img width="1162" height="646" alt="image" src="https://github.com/user-attachments/assets/892295f8-e292-466f-a2b3-19d303c5fe25" />
+<img width="1159" height="506" alt="image" src="https://github.com/user-attachments/assets/5b308ea5-2661-4071-8e66-ade05cdb9610" />
