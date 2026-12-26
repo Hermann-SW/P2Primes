@@ -11,6 +11,8 @@ def t (i : ℕ) : ℕ := i * (i + 1) / 2
 ```  
 If `f (t k)` is a `P_2` almost prime for infinitely many `k : ℕ`, then both `n^2 + (n + 1)^2` and `m^2 + 1` represent infinitely many primes. 
 
+Here `P_2` means having at most two prime factors (counted with multiplicity); see Henryk Iwaniec's 1978 paper [Almost-primes represented by quadratic polynomials](https://doi.org/10.1007/BF01578070), Inventiones Mathematicae 47, 171–188.
+
 ### lean proof
 
 Online verification:  
